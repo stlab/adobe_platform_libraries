@@ -16,6 +16,7 @@
 #include <adobe/poly.hpp>
 #include <adobe/any_regular.hpp>
 #include <adobe/controller_concept.hpp>
+#include <boost/bind/bind.hpp>
 
 /*************************************************************************************************/
 
@@ -30,7 +31,7 @@ namespace implementation {
 template <class T>
 inline boost::function<void (const T&)> 
 make_setter(const boost::function<void (const any_regular_t&)>& f) {
-    return boost::bind(f, boost::bind(constructor<any_regular_t>(), _1));
+    return boost::bind(f, boost::bind(constructor<any_regular_t>(), boost::placeholders::_1));
 }
 
 /*************************************************************************************************/

@@ -253,7 +253,7 @@ struct poly_sequence_model_instance
         { }
 
         type(type&& x) noexcept :
-            base_t(std::move(x.source))
+            base_t(std::move(x))
         { }
 
         void push_back(const T& x)

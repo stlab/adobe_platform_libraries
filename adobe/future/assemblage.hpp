@@ -12,7 +12,7 @@
 
 #include <list>
 
-#include <boost/bind/apply.hpp>
+#include <boost/bind/bind.hpp>
 #include <boost/function.hpp>
 #include <boost/signals2/connection.hpp>
 
@@ -31,7 +31,9 @@ public:
     ~assemblage_t()
     {
         // disconnect all our connections
-        adobe::for_each(cleanup_m, boost::bind(boost::apply<void>(), _1));
+        for (auto& func : cleanup_m) {
+            std::invoke(func);
+        }
     }
 
     void cleanup(boost::function<void()> f)

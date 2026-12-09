@@ -170,7 +170,7 @@ example usage
     //...
     loop:
         views.push_back(make_function_as_poly_view<any_regular_t>(
-                        boost::bind(&simple_display, cell_value, _1)));
+                        boost::bind(&simple_display, cell_value, boost::placeholders::_1)));
 
         sheet_m.attach_view(iter->first, views.back());
     // etc.

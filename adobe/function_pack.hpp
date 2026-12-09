@@ -13,11 +13,7 @@
 
 #include <stdexcept>
 #include <sstream>
-
-#include <boost/bind.hpp>
-#include <boost/static_assert.hpp>
-#include <boost/type_traits.hpp>
-#include <boost/utility/enable_if.hpp>
+#include <type_traits>
 
 #include <adobe/any_regular.hpp>
 #include <adobe/array.hpp>
@@ -25,7 +21,6 @@
 #include <adobe/dictionary.hpp>
 #include <adobe/empty.hpp>
 #include <adobe/function_traits.hpp>
-#include <adobe/string.hpp>
 #include <adobe/virtual_machine.hpp>
 
 /******************************************************************************/
@@ -98,10 +93,10 @@ inline const any_regular_t& find_arg(const array_t& argument_set, std::size_t in
 /******************************************************************************/
 
 #define ADOBE_FUNCTION_UNNAMED_ARG(param_index) \
-find_arg(argument_set, (param_index - 1)).cast<typename undecorate<typename traits_type::arg##param_index##_type>::type>()
+find_arg(argument_set, (param_index - 1)).template cast<typename undecorate<typename traits_type::arg##param_index##_type>::type>()
 
 #define ADOBE_FUNCTION_NAMED_ARG(param_index) \
-find_arg(named_argument_set, name##param_index##_m).cast<typename undecorate<typename traits_type::arg##param_index##_type>::type>()
+find_arg(named_argument_set, name##param_index##_m).template cast<typename undecorate<typename traits_type::arg##param_index##_type>::type>()
 
 /******************************************************************************/
 
@@ -116,23 +111,14 @@ struct novoid<void>
 /******************************************************************************/
 
 template <typename F>
-inline typename boost::disable_if<boost::is_same<typename F::result_type,
-                                                 void>,
-                                  typename F::result_type>::type
-invoke_novoid(const F& f)
+typename novoid<typename std::invoke_result_t<F>>::type invoke_novoid(const F& f)
 {
-    return f();
-}
-
-template <typename F>
-inline typename boost::enable_if<boost::is_same<typename F::result_type,
-                                                void>,
-                                 adobe::empty_t>::type
-invoke_novoid(const F& f)
-{
-    f();
-
-    return adobe::empty_t();
+    if constexpr (std::is_same_v<typename std::invoke_result_t<F>, void>) {
+        f();
+        return adobe::empty_t();
+    } else {
+        return f();
+    }
 }
 
 /******************************************************************************/
@@ -156,7 +142,7 @@ struct function_pack_helper<F, 0>
     template <typename T>
     result_type operator()(const T&) const
     {
-        return invoke_novoid(boost::bind(f_m));
+        return invoke_novoid(std::bind(f_m));
     }
 
 private:
@@ -180,12 +166,12 @@ struct function_pack_helper<F, 1>
 
     result_type operator()(const array_t& argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m, ADOBE_FUNCTION_UNNAMED_ARG(1)));
+        return invoke_novoid(std::bind(f_m, ADOBE_FUNCTION_UNNAMED_ARG(1)));
     }
 
     result_type operator()(const dictionary_t& named_argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m, ADOBE_FUNCTION_NAMED_ARG(1)));
+        return invoke_novoid(std::bind(f_m, ADOBE_FUNCTION_NAMED_ARG(1)));
     }
 
 private:
@@ -210,14 +196,14 @@ struct function_pack_helper<F, 2>
 
     result_type operator()(const array_t& argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2)));
     }
 
     result_type operator()(const dictionary_t& named_argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2)));
     }
 
 private:
@@ -244,16 +230,16 @@ struct function_pack_helper<F, 3>
 
     result_type operator()(const array_t& argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(3)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(3)));
     }
 
     result_type operator()(const dictionary_t& named_argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
-                                         ADOBE_FUNCTION_NAMED_ARG(3)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
+                                       ADOBE_FUNCTION_NAMED_ARG(3)));
     }
 
 private:
@@ -281,16 +267,16 @@ struct function_pack_helper<F, 4>
 
     result_type operator()(const array_t& argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4)));
     }
 
     result_type operator()(const dictionary_t& named_argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
-                                         ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
+                                       ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4)));
     }
 
 private:
@@ -321,18 +307,18 @@ struct function_pack_helper<F, 5>
 
     result_type operator()(const array_t& argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(5)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(5)));
     }
 
     result_type operator()(const dictionary_t& named_argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
-                                         ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4),
-                                         ADOBE_FUNCTION_NAMED_ARG(5)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
+                                       ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4),
+                                       ADOBE_FUNCTION_NAMED_ARG(5)));
     }
 
 private:
@@ -364,18 +350,18 @@ struct function_pack_helper<F, 6>
 
     result_type operator()(const array_t& argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(5), ADOBE_FUNCTION_UNNAMED_ARG(6)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(5), ADOBE_FUNCTION_UNNAMED_ARG(6)));
     }
 
     result_type operator()(const dictionary_t& named_argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
-                                         ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4),
-                                         ADOBE_FUNCTION_NAMED_ARG(5), ADOBE_FUNCTION_NAMED_ARG(6)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
+                                       ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4),
+                                       ADOBE_FUNCTION_NAMED_ARG(5), ADOBE_FUNCTION_NAMED_ARG(6)));
     }
 
 private:
@@ -409,20 +395,20 @@ struct function_pack_helper<F, 7>
 
     result_type operator()(const array_t& argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(5), ADOBE_FUNCTION_UNNAMED_ARG(6),
-                                         ADOBE_FUNCTION_UNNAMED_ARG(7)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_UNNAMED_ARG(1), ADOBE_FUNCTION_UNNAMED_ARG(2),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(3), ADOBE_FUNCTION_UNNAMED_ARG(4),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(5), ADOBE_FUNCTION_UNNAMED_ARG(6),
+                                       ADOBE_FUNCTION_UNNAMED_ARG(7)));
     }
 
     result_type operator()(const dictionary_t& named_argument_set) const
     {
-        return invoke_novoid(boost::bind(f_m,
-                                         ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
-                                         ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4),
-                                         ADOBE_FUNCTION_NAMED_ARG(5), ADOBE_FUNCTION_NAMED_ARG(6),
-                                         ADOBE_FUNCTION_NAMED_ARG(7)));
+        return invoke_novoid(std::bind(f_m,
+                                       ADOBE_FUNCTION_NAMED_ARG(1), ADOBE_FUNCTION_NAMED_ARG(2),
+                                       ADOBE_FUNCTION_NAMED_ARG(3), ADOBE_FUNCTION_NAMED_ARG(4),
+                                       ADOBE_FUNCTION_NAMED_ARG(5), ADOBE_FUNCTION_NAMED_ARG(6),
+                                       ADOBE_FUNCTION_NAMED_ARG(7)));
     }
 
 private:
@@ -462,7 +448,7 @@ template <typename F>
 inline implementation::function_pack_helper<F, 0>
 named_bind(const F& f)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 0));
+    static_assert((function_traits<F>::arity == 0));
 
     return implementation::function_pack_helper<F, 0>(f);
 }
@@ -472,7 +458,7 @@ inline implementation::function_pack_helper<F, 1>
 named_bind(const F& f,
            name_t arg1_name)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 1));
+    static_assert((function_traits<F>::arity == 1));
 
     return implementation::function_pack_helper<F, 1>(f,
                                                       arg1_name);
@@ -483,7 +469,7 @@ inline implementation::function_pack_helper<F, 2>
 named_bind(const F& f,
            name_t arg1_name, name_t arg2_name)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 2));
+    static_assert((function_traits<F>::arity == 2));
 
     return implementation::function_pack_helper<F, 2>(f,
                                                       arg1_name,
@@ -495,7 +481,7 @@ inline implementation::function_pack_helper<F, 3>
 named_bind(const F& f,
            name_t arg1_name, name_t arg2_name, name_t arg3_name)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 3));
+    static_assert((function_traits<F>::arity == 3));
 
     return implementation::function_pack_helper<F, 3>(f,
                                                       arg1_name,
@@ -508,7 +494,7 @@ inline implementation::function_pack_helper<F, 4>
 named_bind(const F& f,
            name_t arg1_name, name_t arg2_name, name_t arg3_name, name_t arg4_name)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 4));
+    static_assert((function_traits<F>::arity == 4));
 
     return implementation::function_pack_helper<F, 4>(f,
                                                       arg1_name,
@@ -523,7 +509,7 @@ named_bind(const F& f,
            name_t arg1_name, name_t arg2_name, name_t arg3_name, name_t arg4_name,
            name_t arg5_name)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 5));
+    static_assert((function_traits<F>::arity == 5));
 
     return implementation::function_pack_helper<F, 5>(f,
                                                       arg1_name,
@@ -539,7 +525,7 @@ named_bind(const F& f,
            name_t arg1_name, name_t arg2_name, name_t arg3_name, name_t arg4_name,
            name_t arg5_name, name_t arg6_name)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 6));
+    static_assert((function_traits<F>::arity == 6));
 
     return implementation::function_pack_helper<F, 6>(f,
                                                       arg1_name,
@@ -556,7 +542,7 @@ named_bind(const F& f,
            name_t arg1_name, name_t arg2_name, name_t arg3_name, name_t arg4_name,
            name_t arg5_name, name_t arg6_name, name_t arg7_name)
 {
-    BOOST_STATIC_ASSERT((function_traits<F>::arity == 7));
+    static_assert((function_traits<F>::arity == 7));
 
     return implementation::function_pack_helper<F, 7>(f,
                                                       arg1_name,
@@ -605,8 +591,8 @@ struct function_pack_t
 {
 #ifndef ADOBE_NO_DOCUMENTATION
 private:
-    typedef boost::function<any_regular_t (const dictionary_t&)> dictionary_function_t;
-    typedef boost::function<any_regular_t (const array_t&)>      array_function_t;
+    typedef std::function<any_regular_t (const dictionary_t&)> dictionary_function_t;
+    typedef std::function<any_regular_t (const array_t&)>      array_function_t;
 #endif
 
 public:
@@ -696,7 +682,7 @@ public:
                            name_t arg1_name, name_t arg2_name, name_t arg3_name, name_t arg4_name,
                            name_t arg5_name)
     {
-        BOOST_STATIC_ASSERT((function_traits<F>::arity == 5));
+        static_assert((function_traits<F>::arity == 5));
 
         attach_named(name, named_bind(f,
                                       arg1_name, arg2_name, arg3_name, arg4_name,
@@ -879,8 +865,8 @@ private:
 
         array_function_map_m.insert(
             array_function_map_t::value_type(name,
-                boost::bind(&implementation::wrap_regular<typename T::result_type>,
-                            boost::bind(proc, helper, _1))));
+                std::bind(&implementation::wrap_regular<typename T::result_type>,
+                            std::bind(proc, helper, std::placeholders::_1))));
     }
 
     template <typename T>
@@ -890,8 +876,8 @@ private:
 
         dictionary_function_map_m.insert(
             dictionary_function_map_t::value_type(name,
-                boost::bind(&implementation::wrap_regular<typename T::result_type>,
-                            boost::bind(proc, helper, _1))));
+                std::bind(&implementation::wrap_regular<typename T::result_type>,
+                            std::bind(proc, helper, std::placeholders::_1))));
     }
 
     dictionary_function_map_t dictionary_function_map_m;
@@ -913,8 +899,8 @@ private:
 */
 inline void attach(virtual_machine_t& vm, const function_pack_t& pack)
 {
-    vm.set_array_function_lookup(boost::cref(pack));
-    vm.set_dictionary_function_lookup(boost::cref(pack));
+    vm.set_array_function_lookup(std::cref(pack));
+    vm.set_dictionary_function_lookup(std::cref(pack));
 }
 
 /******************************************************************************/

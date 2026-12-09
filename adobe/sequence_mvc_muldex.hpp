@@ -10,7 +10,7 @@
 
 /******************************************************************************/
 
-#include <boost/static_assert.hpp>
+#include <vector>
 
 #include <adobe/function_pack.hpp>
 #include <adobe/sheet_hooks.hpp>
@@ -21,7 +21,7 @@
 /******************************************************************************/
 
 namespace adobe {
-f
+
 /******************************************************************************/
 /*!
     OVERVIEW:
@@ -244,7 +244,7 @@ struct sequence_view_multiplexer
 
     void refresh(key_type key, cow_value_type value)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -258,7 +258,7 @@ struct sequence_view_multiplexer
 
     void extend(key_type before, key_type key, cow_value_type value)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -271,9 +271,9 @@ struct sequence_view_multiplexer
         send(command);
     }
 
-    void extend_set(key_type before, const vector<key_type>& key_set)
+    void extend_set(key_type before, const std::vector<key_type>& key_set)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -285,9 +285,9 @@ struct sequence_view_multiplexer
         send(command);
     }
 
-    void erase(const vector<key_type>& key_set)
+    void erase(const std::vector<key_type>& key_set)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -300,7 +300,7 @@ struct sequence_view_multiplexer
 
     void clear()
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -377,12 +377,12 @@ struct sequence_view_demultiplexer_t
                                    "value"_name);
 
         funnel_m.register_function("extend_set"_name,
-                                   boost::function<void (key_type, const vector<key_type>&)>(boost::bind(&T::extend_set, boost::ref(sequence_view), _1, _2)),
+                                   boost::function<void (key_type, const std::vector<key_type>&)>(boost::bind(&T::extend_set, boost::ref(sequence_view), _1, _2)),
                                    "before"_name,
                                    "key_set"_name);
 
         funnel_m.register_function("erase"_name,
-                                   boost::function<void (const vector<key_type>&)>(boost::bind(&T::erase, boost::ref(sequence_view), _1)),
+                                   boost::function<void (const std::vector<key_type>&)>(boost::bind(&T::erase, boost::ref(sequence_view), _1)),
                                    "key_set"_name);
 
         funnel_m.register_named0_function("clear"_name,
@@ -524,15 +524,15 @@ void attach_sequence_view_muldex(SequenceModel&       sequence_model,
 template <typename T>
 struct sequence_model_multiplexer
 {
-    typedef T                                         value_type;
-    typedef adobe::sequence_key<T>                    key_type;
-    typedef dictionary_t                              model_type;
-    typedef boost::function<void (const model_type&)> proc_type;
+    typedef T                                       value_type;
+    typedef adobe::sequence_key<T>                  key_type;
+    typedef dictionary_t                            model_type;
+    typedef std::function<void (const model_type&)> proc_type;
 
     template <typename SequenceController>
     sequence_model_multiplexer(SequenceController& controller)
     {
-        BOOST_STATIC_ASSERT((boost::is_same<T, typename sequence_controller_value_type<SequenceController>::type>::value));
+        static_assert((boost::is_same<T, typename sequence_controller_value_type<SequenceController>::type>::value));
 
         poly_m.reset(new typename poly_sequence_model<T>::type(boost::ref(*this)));
 
@@ -545,7 +545,7 @@ struct sequence_model_multiplexer
     
     void push_back(const value_type& value)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -558,7 +558,7 @@ struct sequence_model_multiplexer
 
     void set(key_type key, const value_type& value)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -572,7 +572,7 @@ struct sequence_model_multiplexer
 
     void insert(key_type before, const value_type& value)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -584,9 +584,9 @@ struct sequence_model_multiplexer
         send(command);
     }
 
-    void insert_set(key_type before, const vector<value_type>& value_set)
+    void insert_set(key_type before, const std::vector<value_type>& value_set)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -598,9 +598,9 @@ struct sequence_model_multiplexer
         send(command);
     }
 
-    void erase(const vector<key_type>& key_set)
+    void erase(const std::vector<key_type>& key_set)
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -613,7 +613,7 @@ struct sequence_model_multiplexer
 
     void clear()
     {
-        if (proc_m == false)
+        if (!proc_m)
             return;
 
         dictionary_t command;
@@ -643,7 +643,7 @@ private:
     }
 
     proc_type                                       proc_m;
-    auto_ptr<typename poly_sequence_model<T>::type> poly_m;
+    std::unique_ptr<typename poly_sequence_model<T>::type> poly_m;
 };
 
 /******************************************************************************/
@@ -706,12 +706,12 @@ struct sequence_model_demultiplexer
                                    "value"_name);
 
         funnel_m.register_function("insert_set"_name,
-                                   boost::function<void (key_type pos, const vector<value_type>&)>(boost::bind(&poly_sequence_model<T>::type::insert_set, boost::ref(*sequence_m), _1, _2)),
+                                   boost::function<void (key_type pos, const std::vector<value_type>&)>(boost::bind(&poly_sequence_model<T>::type::insert_set, boost::ref(*sequence_m), _1, _2)),
                                    "before"_name,
                                    "value_set"_name);
 
         funnel_m.register_function("erase"_name,
-                                   boost::function<void (const vector<key_type>& selection)>(boost::bind(&poly_sequence_model<T>::type::erase, boost::ref(*sequence_m), _1)),
+                                   boost::function<void (const std::vector<key_type>& selection)>(boost::bind(&poly_sequence_model<T>::type::erase, boost::ref(*sequence_m), _1)),
                                    "key_set"_name);
 
         funnel_m.register_named0_function("clear"_name,
