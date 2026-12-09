@@ -14,6 +14,7 @@
 #include <adobe/name.hpp>
 #include <adobe/dictionary_fwd.hpp>
 
+#include <limits>
 #include <string>
 
 /*!

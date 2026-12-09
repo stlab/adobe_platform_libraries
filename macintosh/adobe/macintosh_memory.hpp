@@ -32,8 +32,8 @@ struct delete_ptr_trait<type>                       \
 //ADOBE_DELETE_PTR_SPECIALIZATION(::DataBrowserReceiveDragUPP,              ::DisposeDataBrowserReceiveDragUPP) // same as DataBrowserAcceptDragUPP
 //ADOBE_DELETE_PTR_SPECIALIZATION(::HIViewRef,                              ::DisposeControl) // same as ::ControlRef
 ADOBE_DELETE_PTR_SPECIALIZATION(::AEEventHandlerUPP,                        ::DisposeAEEventHandlerUPP)
-ADOBE_DELETE_PTR_SPECIALIZATION(::ATSUStyle,                                ::ATSUDisposeStyle)
-ADOBE_DELETE_PTR_SPECIALIZATION(::ATSUTextLayout,                           ::ATSUDisposeTextLayout)
+//ADOBE_DELETE_PTR_SPECIALIZATION(::ATSUStyle,                                ::ATSUDisposeStyle)
+//ADOBE_DELETE_PTR_SPECIALIZATION(::ATSUTextLayout,                           ::ATSUDisposeTextLayout)
 ADOBE_DELETE_PTR_SPECIALIZATION(::CFBundleRef,                              ::CFRelease)
 ADOBE_DELETE_PTR_SPECIALIZATION(::CFLocaleRef,                              ::CFRelease)
 ADOBE_DELETE_PTR_SPECIALIZATION(::CFMutableDictionaryRef,                   ::CFRelease)
@@ -76,8 +76,8 @@ ADOBE_DELETE_PTR_SPECIALIZATION(::EventLoopTimerRef,                        ::Re
 ADOBE_DELETE_PTR_SPECIALIZATION(::EventLoopTimerUPP,                        ::DisposeEventLoopTimerUPP)
 ADOBE_DELETE_PTR_SPECIALIZATION(::EventRef,									::ReleaseEvent)
 ADOBE_DELETE_PTR_SPECIALIZATION(::Handle,                                   ::DisposeHandle)
-ADOBE_DELETE_PTR_SPECIALIZATION(::NavDialogRef,                             ::NavDialogDispose)
-ADOBE_DELETE_PTR_SPECIALIZATION(::NavReplyRecord*,                          ::NavDisposeReply)
+//ADOBE_DELETE_PTR_SPECIALIZATION(::NavDialogRef,                             ::NavDialogDispose)
+//ADOBE_DELETE_PTR_SPECIALIZATION(::NavReplyRecord*,                          ::NavDisposeReply)
 
 #if !__LP64__
 ADOBE_DELETE_PTR_SPECIALIZATION(::ControlUserPaneBackgroundUPP,             ::DisposeControlUserPaneBackgroundUPP)

@@ -70,7 +70,7 @@ struct poly_sequence_view_instance
         { }
 
         type(type&& x) noexcept :
-            base_t(std::move(x.source))
+            base_t(std::move(x))
         { }
 
         void refresh(sequence_key<T> index, cow_value_type value)

@@ -14,6 +14,7 @@
 #include <adobe/widget_proxies.hpp>
 #include <adobe/dictionary.hpp>
 
+#include <boost/bind/bind.hpp>
 /*************************************************************************************************/
 
 namespace adobe {
@@ -36,12 +37,12 @@ void attach_view_to_model(adobe::assemblage_t& assemblage,
 
     assemblage_cleanup_ptr(assemblage, poly_view);
 
-	adobe::sheet_t::monitor_value_t m(boost::bind(&adobe::ViewConcept<adobe::poly_view_t>::display,
-	                                              boost::ref(*poly_view), _1));
+    adobe::sheet_t::monitor_value_t m(boost::bind(&adobe::ViewConcept<adobe::poly_view_t>::display,
+                                                  boost::ref(*poly_view), boost::placeholders::_1));
 
-	typename Sheet::connection_t c(model.monitor_value(cell, m));
+    typename Sheet::connection_t c(model.monitor_value(cell, m));
 
-	assemblage_cleanup_connection(assemblage, c);
+    assemblage_cleanup_connection(assemblage, c);
 }
 
 /*************************************************************************************************/
@@ -81,11 +82,11 @@ void attach_controller_to_model(adobe::assemblage_t& assemblage,
     void (*forward_proc)(adobe::sheet_t&, adobe::name_t, const controller_model_type&) =
         &forward_to_model<controller_model_type>;
 
-    controller.monitor(boost::bind(forward_proc, boost::ref(property_model), cell, _1));
+    controller.monitor(boost::bind(forward_proc, boost::ref(property_model), cell, boost::placeholders::_1));
 
     adobe::sheet_t::connection_t connection =
         property_model.monitor_enabled(cell, NULL, NULL,
-                                       boost::bind(&Controller::enable, boost::ref(controller), _1));
+                                       boost::bind(&Controller::enable, boost::ref(controller), boost::placeholders::_1));
 
     assemblage_cleanup_connection(assemblage, connection);
 }
@@ -181,7 +182,8 @@ void attach_controller_functions_direct(const FactoryToken&	token,
 										const MonitorFunction& monitor_function,
 										const EnableFunction&  enable_function)
 {
-	basic_sheet_t& layout_sheet(*token.mEveViewHolder.mLayoutSheet);
+	sheet_t& layout_sheet(*token.mEveViewHolder.mLayoutSheet);
+
 	// is the cell in the layout sheet or the Adam sheet?
 	if (layout_sheet.count_interface(cell) != 0)
 	{
@@ -213,7 +215,7 @@ void attach_controller_functions(const adobe::dictionary_t&	parameters,
 								 const EnableFunction&  enable_function)
 {
 	if (parameters.count(key_name) 
-		&& get_value(parameters, key_name).type_info() == adobe::type_info<name_t>())
+		&& get_value(parameters, key_name).type_info() == typeid(name_t))
 	{
 		name_t         cell(get_value(parameters,key_name).cast<name_t>());		
 		
@@ -259,7 +261,7 @@ void attach_view_function(const adobe::dictionary_t&	parameters,
 						  const Function&				function )
 {
 	if (parameters.count(key_name) 
-		&& get_value(parameters, key_name).type_info() == adobe::type_info<name_t>())
+		&& get_value(parameters, key_name).type_info() == typeid(name_t))
 	{
 		name_t         cell(get_value(parameters,key_name).cast<name_t>());		
 		

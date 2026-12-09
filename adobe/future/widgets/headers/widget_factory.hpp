@@ -116,10 +116,10 @@ inline void touch_set_update(sheet_t&                sheet,
 
 inline sheet_t::monitor_value_t obtain_set_cell_from_controller_proc(sheet_t& sheet, name_t cell)
 {
-    return boost::bind(&implementation::sheet_set,
+    return std::bind(&implementation::sheet_set,
                        &sheet,
                        cell,
-                       _1);
+                       std::placeholders::_1);
 }
 
 /*************************************************************************************************/
@@ -163,12 +163,12 @@ void attach_monitor(Controller&         controller,
     typedef typename ControllerConcept<Controller>::model_type controller_model_type;
 
     boost::function<void (const controller_model_type&)> setter
-        (boost::bind(&implementation::touch_set_update<controller_model_type>,
-                                                       boost::ref(sheet),
+        (std::bind(&implementation::touch_set_update<controller_model_type>,
+                                                       std::ref(sheet),
                                                        set_cell_from_controller_proc,
-                                                       _1,
+                                                       std::placeholders::_1,
                                                        implementation::touch_set(parameters),
-                                                       boost::ref(token_layout_behavior(token))));
+                                                       std::ref(token_layout_behavior(token))));
 
      controller.monitor(setter);
 }
@@ -258,8 +258,8 @@ void attach_view(assemblage_t& assemblage,
 {
     poly_view_t* view(new poly_view_t(boost::ref(control)));
     assemblage_cleanup_ptr(assemblage, view);
-	sheet_t::monitor_value_t m(boost::bind(&ViewConcept<poly_view_t>::display,
-                                           boost::ref(*view), _1));
+	sheet_t::monitor_value_t m(std::bind(&ViewConcept<poly_view_t>::display,
+                                           std::ref(*view), std::placeholders::_1));
 	typename Sheet::connection_t c(sheet.monitor_value(cell, m));
 	assemblage_cleanup_connection(assemblage, c);
 }
@@ -274,7 +274,7 @@ void attach_enabler(assemblage_t& assemblage, name_t cell, Controller& control, 
     assemblage_cleanup_ptr(assemblage, controller);
     touch_set_t v(implementation::touch_set(parameters));
 	sheet_t::monitor_enabled_t
-        m(boost::bind(&ControllerConcept<poly_controller_t>::enable, boost::ref(*controller), _1));
+        m(std::bind(&ControllerConcept<poly_controller_t>::enable, std::ref(*controller), std::placeholders::_1));
 
     typename sheet_t::connection_t c;
     if(v.empty()) c = sheet.monitor_enabled(cell, NULL, NULL, m);

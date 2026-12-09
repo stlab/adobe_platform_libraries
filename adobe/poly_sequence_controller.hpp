@@ -61,7 +61,7 @@ struct poly_sequence_controller_instance
         { }
 
         type(type&& x) noexcept :
-            base_t(std::move(x.source))
+            base_t(std::move(x))
         { }
 
         void monitor_sequence(typename poly_sequence_model<T>::type& sequence)
